@@ -1,0 +1,36 @@
+
+# Java and Maven
+target/
+*.class
+*.jar
+
+# React and Node.js
+node_modules/
+dist/
+coverage/
+
+# IDE configuration
+.idea/
+.vscode/
+*.iml
+.classpath
+.project
+.settings/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+application-local.yml
+application-local.properties
+
+# Logs
+*.log
+logs/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
