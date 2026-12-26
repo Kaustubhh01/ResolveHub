@@ -34,3 +34,10 @@ logs/
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+
+# Local launch configurations and certificates
+*.launch
+*.p12
+*.pfx
+*.jks

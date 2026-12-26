@@ -1,3 +1,41 @@
 spring:
   application:
-    name: backend
+    name: ResolveHub
+
+  datasource:
+    url: "${DB_URL:jdbc:mysql://localhost:3306/resolvehub_dev}"
+    username: "${DB_USERNAME:resolvehub_app}"
+    password: "${DB_PASSWORD}"
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+    hikari:
+      maximum-pool-size: 5
+      minimum-idle: 1
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+
+    open-in-view: false
+    show-sql: false
+
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+
+  flyway:
+    enabled: true
+    user: "${FLYWAY_USERNAME:resolvehub_migration}"
+    password: "${FLYWAY_PASSWORD}"
+    locations: classpath:db/migration
+    clean-disabled: true
+
+server:
+  port: ${PORT:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
