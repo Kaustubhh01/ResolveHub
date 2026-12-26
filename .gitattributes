@@ -1,0 +1,3 @@
+# Keep Linux shell scripts compatible with Docker
+*.sh text eol=lf
+backend/mvnw text eol=lf

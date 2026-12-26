@@ -1,0 +1,82 @@
+name: resolvehub
+
+services:
+  mysql:
+    image: mysql:8.0.39
+    platform: linux/amd64
+
+    environment:
+      MYSQL_DATABASE: resolvehub_docker
+      MYSQL_ROOT_HOST: localhost
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Root password required}
+      MYSQL_APP_PASSWORD: ${MYSQL_APP_PASSWORD:?App password required}
+      MYSQL_MIGRATION_PASSWORD: ${MYSQL_MIGRATION_PASSWORD:?Migration password required}
+      TZ: UTC
+
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --default-time-zone=+00:00
+      - --innodb-buffer-pool-size=128M
+
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./infra/mysql/init:/docker-entrypoint-initdb.d:ro
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          MYSQL_PWD="$$MYSQL_APP_PASSWORD"
+          mysql --protocol=TCP -h 127.0.0.1
+          -u resolvehub_app -D resolvehub_docker
+          -e "SELECT 1" > /dev/null
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+
+    mem_limit: 1g
+
+    networks:
+      - resolvehub_net
+
+  backend:
+    image: resolvehub-backend:dev
+    platform: linux/amd64
+
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/resolvehub_docker
+      DB_USERNAME: resolvehub_app
+      DB_PASSWORD: ${MYSQL_APP_PASSWORD:?App password required}
+
+      SPRING_FLYWAY_URL: jdbc:mysql://mysql:3306/resolvehub_docker
+      FLYWAY_USERNAME: resolvehub_migration
+      FLYWAY_PASSWORD: ${MYSQL_MIGRATION_PASSWORD:?Migration password required}
+
+      PORT: 8080
+      TZ: UTC
+      JAVA_TOOL_OPTIONS: "-XX:MaxRAMPercentage=65.0"
+
+    ports:
+      - "127.0.0.1:8082:8080"
+
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+    mem_limit: 768m
+
+    networks:
+      - resolvehub_net
+
+volumes:
+  mysql_data:
+
+networks:
+  resolvehub_net:
+    driver: bridge
