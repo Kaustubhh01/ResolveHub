@@ -21,4 +21,6 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     long countByTeam_IdAndRoleAndActiveTrue(
             Long teamId, Role role);
+
+    boolean existsByRole(Role role);
 }

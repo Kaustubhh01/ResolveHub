@@ -58,6 +58,9 @@ services:
       FLYWAY_USERNAME: resolvehub_migration
       FLYWAY_PASSWORD: ${MYSQL_MIGRATION_PASSWORD:?Migration password required}
 
+      RESOLVEHUB_JWT_SECRET: ${RESOLVEHUB_DOCKER_JWT_SECRET:?Docker JWT secret required}
+      RESOLVEHUB_BOOTSTRAP_ADMIN_ENABLED: "false"
+
       PORT: 8080
       TZ: UTC
       JAVA_TOOL_OPTIONS: "-XX:MaxRAMPercentage=65.0"
